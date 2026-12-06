@@ -1,0 +1,28 @@
+server {
+  listen ${PORT};
+  server_name _;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  # Long-cache hashed assets emitted by Vite
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    try_files $uri =404;
+  }
+
+  # SPA fallback: every unknown path returns index.html
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+
+  # Never cache the entry HTML
+  location = /index.html {
+    add_header Cache-Control "no-store, no-cache, must-revalidate";
+  }
+
+  gzip on;
+  gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+  gzip_min_length 1024;
+}
